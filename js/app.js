@@ -42,6 +42,9 @@
     let currentUser = null;
     let modalCallback = null;
     let isLoggedIn = false;
+    let heroSlideInterval = null;
+    let heroSlideIndex = 0;
+    const heroBackgrounds = ['Images/chama.png', 'Images/chama-2.png', 'Images/chama-3.png'];
 
     // ===== MOCK DATA =====
     const mockData = {
@@ -139,6 +142,43 @@
         return map[status] || status;
     }
 
+    function stopHeroSlider() {
+        if (heroSlideInterval) {
+            clearInterval(heroSlideInterval);
+            heroSlideInterval = null;
+        }
+    }
+
+    function initHeroSlider() {
+        stopHeroSlider();
+        const slides = document.querySelectorAll('.hero-slide');
+        if (!slides.length) {
+            return;
+        }
+
+        heroSlideIndex = 0;
+        slides.forEach((slide, index) => {
+            slide.classList.toggle('active', index === heroSlideIndex);
+            slide.classList.remove('prev');
+        });
+
+        heroSlideInterval = setInterval(() => {
+            const currentSlide = slides[heroSlideIndex];
+            const nextIndex = (heroSlideIndex + 1) % slides.length;
+            const nextSlide = slides[nextIndex];
+
+            currentSlide.classList.remove('active');
+            currentSlide.classList.add('prev');
+            nextSlide.classList.add('active');
+
+            setTimeout(() => {
+                currentSlide.classList.remove('prev');
+            }, 800);
+
+            heroSlideIndex = nextIndex;
+        }, 5000);
+    }
+
     function showModal(title, message, confirmText, onConfirm, inputPlaceholder, inputType = 'text') {
         DOM.modalTitle.textContent = title;
         DOM.modalMessage.textContent = message;
@@ -189,6 +229,11 @@
     function renderHome() {
         const html = `
             <div class="hero">
+                <div class="hero-slider">
+                    ${heroBackgrounds.map((src, index) => `
+                        <div class="hero-slide${index === 0 ? ' active' : ''}" style="background-image: url('${src}');"></div>
+                    `).join('')}
+                </div>
                 <div class="container">
                     <div class="hero-content">
                         <div class="hero-text">
@@ -200,9 +245,9 @@
                                 <a class="btn btn-outline-light btn-lg" data-page="login"><i class="fas fa-sign-in-alt"></i> Login</a>
                             </div>
                             <div class="hero-stats">
-                                <div class="hero-stat"><div class="number">100+</div><div class="label">Active Members</div></div>
-                                <div class="hero-stat"><div class="number">KES 5M</div><div class="label">Total Savings</div></div>
-                                <div class="hero-stat"><div class="number">50+</div><div class="label">Projects Funded</div></div>
+                                <div class="hero-stat"><div class="number">10+</div><div class="label">Active Members</div></div>
+                                <div class="hero-stat"><div class="number">KES 500,000</div><div class="label">Total Savings</div></div>
+                                <div class="hero-stat"><div class="number">5</div><div class="label">Projects Funded</div></div>
                             </div>
                         </div>
                         <div class="hero-image">
@@ -233,7 +278,7 @@
                         <div class="about-text">
                             <h2>About Our Chama</h2>
                             <p>Ladies Beyond Borders Group is a premier financial community founded by visionary individuals dedicated to transforming lives through collective savings and strategic investments.</p>
-                            <p>We have grown from a small savings group to a robust financial ecosystem with over 100 members across different regions, all united by a common goal: financial freedom.</p>
+                            <p>We have grown from a small savings group to a robust financial ecosystem with over 10 members across different regions, all united by a common goal: financial freedom.</p>
                             <ul>
                                 <li><i class="fas fa-check-circle"></i> Transparent operations and governance</li>
                                 <li><i class="fas fa-check-circle"></i> Member-centric approach</li>
@@ -291,17 +336,17 @@
                         <div class="testimonial-card">
                             <p>"Joining Ladies Beyond Borders was one of the best financial decisions I've made. The disciplined savings approach and access to loans have helped me grow my business significantly."</p>
                             <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Jane Kamau</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Vanice Moraa</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                         </div>
                         <div class="testimonial-card">
                             <p>"The welfare support came in handy when I had a medical emergency. The group stood by me and provided the financial assistance I needed. This is truly a family."</p>
                             <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Mary Wanjiku</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Norah J.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                         </div>
                         <div class="testimonial-card">
                             <p>"The investment opportunities have been amazing. I've learned so much about financial management and my savings have grown beyond my expectations."</p>
                             <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
-                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Priscilla Ochieng</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                            <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Kevin B.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                         </div>
                     </div>
                 </div>
@@ -320,6 +365,7 @@
         `;
         DOM.app.innerHTML = html;
         bindPageNavigation();
+        initHeroSlider();
         DOM.membersNav.style.display = 'none';
         DOM.mobileMembersNav.style.display = 'none';
     }
@@ -426,32 +472,32 @@
                     <div class="testimonial-card">
                         <p>"Joining Ladies Beyond Borders was one of the best financial decisions I've made. The disciplined savings approach and access to loans have helped me grow my business significantly."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Jane Kamau</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Vanice Moraa</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                     <div class="testimonial-card">
                         <p>"The welfare support came in handy when I had a medical emergency. The group stood by me and provided the financial assistance I needed. This is truly a family."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Mary Wanjiku</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Norah J.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                     <div class="testimonial-card">
                         <p>"The investment opportunities have been amazing. I've learned so much about financial management and my savings have grown beyond my expectations."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Priscilla Ochieng</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Kevin B.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                     <div class="testimonial-card">
                         <p>"The transparency and accountability in this group is unmatched. I trust Ladies Beyond Borders with my savings and investments completely."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Grace Akinyi</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Abdi H.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                     <div class="testimonial-card">
                         <p>"The financial education sessions have transformed how I manage my money. I've learned so much about investing and building wealth."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Diana Mwangi</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Mwangi G.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                     <div class="testimonial-card">
                         <p>"Being part of this community has given me financial security and peace of mind. The support system here is incredible."</p>
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Sarah Chelangat</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
+                        <div class="author"><div class="avatar"><i class="fas fa-user"></i></div><div><strong>Wafula S.</strong><div style="font-size:0.8rem; color:#4a6a4a;">Member since 2026</div></div></div>
                     </div>
                 </div>
                 <div style="text-align: center; margin-top: 40px;">
@@ -1218,14 +1264,20 @@
     function navigateTo(page, data) {
         if (page === 'dashboard' && !currentUser) {
             showToast('Please login first', 'error');
-            navigateTo('login');
-            return;
+            return navigateTo('login');
         }
 
         if ((page === 'login' || page === 'register') && currentUser) {
             showToast('You are already logged in', '');
-            navigateTo('dashboard');
-            return;
+            return navigateTo('dashboard');
+        }
+
+        if (!Router.routes[page]) {
+            page = 'home';
+        }
+
+        if (page !== 'home') {
+            stopHeroSlider();
         }
 
         // Update header nav active state
@@ -1238,41 +1290,26 @@
             a.classList.toggle('active', a.dataset.page === page);
         });
 
-        switch (page) {
-            case 'home':
-                renderHome();
-                break;
-            case 'about':
-                renderAbout();
-                break;
-            case 'features':
-                renderFeatures();
-                break;
-            case 'services':
-                renderServices();
-                break;
-            case 'testimonials':
-                renderTestimonials();
-                break;
-            case 'login':
-                renderLogin();
-                break;
-            case 'register':
-                renderRegister();
-                break;
-            case 'dashboard':
-                renderDashboard();
-                break;
-            case 'members':
-                renderMembers();
-                break;
-            default:
-                renderHome();
-        }
-
-        // Close mobile sidebar when navigating
+        Router.navigate(page, data);
         toggleMobileSidebar(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function registerRoutes() {
+        Router.register('home', renderHome);
+        Router.register('about', renderAbout);
+        Router.register('features', renderFeatures);
+        Router.register('services', renderServices);
+        Router.register('testimonials', renderTestimonials);
+        Router.register('login', renderLogin);
+        Router.register('register', renderRegister);
+        Router.register('dashboard', renderDashboard);
+        Router.register('members', renderMembers);
+    }
+
+    function routeFromHash() {
+        const page = window.location.hash.replace('#', '') || 'home';
+        navigateTo(page);
     }
 
     // ===== BIND EVENTS =====
@@ -1640,6 +1677,9 @@
 
         window.showToast = showToast;
         window.navigateTo = navigateTo;
+
+        registerRoutes();
+        window.addEventListener('hashchange', routeFromHash);
 
         // Footer service links
         document.getElementById('savingsLink').addEventListener('click', function(e) {

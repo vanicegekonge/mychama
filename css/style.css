@@ -482,15 +482,44 @@ img {
 
 /* ===== LANDING PAGE ===== */
 .hero {
-    background: linear-gradient(135deg, rgba(6, 20, 10, 0.78) 0%, rgba(6, 20, 10, 0.78) 45%, rgba(6, 20, 10, 0.84) 100%), url('../Images/chama.png');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-blend-mode: multiply;
-    padding: 50px 0 60px;
     position: relative;
     overflow: hidden;
     border-radius: 0 0 40px 40px;
+    padding: 0;
+    min-height: 720px;
+}
+.hero-slider {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.hero-slide.active {
+    opacity: 1;
+    transform: translateX(0);
+}
+.hero-slide.prev {
+    opacity: 0;
+    transform: translateX(-50px);
+}
+.hero-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(6, 20, 10, 0.55) 0%, rgba(6, 20, 10, 0.55) 45%, rgba(6, 20, 10, 0.65) 100%);
+    mix-blend-mode: multiply;
+}
+.hero {
+    padding: 50px 0 60px;
 }
 .hero::before {
     content: '';

@@ -14,6 +14,10 @@ const Router = {
         if (this.routes[page]) {
             this.currentPage = page;
             this.routes[page](data);
+            const hashPage = window.location.hash.replace('#', '') || 'home';
+            if (hashPage !== page) {
+                window.location.hash = page;
+            }
             return true;
         }
         console.warn(`Route "${page}" not found`);
